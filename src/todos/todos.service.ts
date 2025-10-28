@@ -30,8 +30,8 @@ export class TodosService {
     return await this.todosRepository.findOneBy({ id });
   }
 
-  update(id: number, updateTodoDto: UpdateTodoDto) {
-    return `This action updates a #${id} todo`;
+  async update(id: number, dto: UpdateTodoDto): Promise<Todo> {
+    return await this.todosRepository.save({ id, ...dto });
   }
 
   remove(id: number) {
