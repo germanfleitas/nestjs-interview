@@ -22,12 +22,12 @@ export class TodosService {
     return await this.todosRepository.save(todo);
   }
 
-  findAll(): Promise<Todo[]> {
+  async findAll(): Promise<Todo[]> {
     return this.todosRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} todo`;
+  async findOne(id: number): Promise<Todo | null> {
+    return await this.todosRepository.findOneBy({ id });
   }
 
   update(id: number, updateTodoDto: UpdateTodoDto) {
