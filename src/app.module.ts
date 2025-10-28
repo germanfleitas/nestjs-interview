@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { TodoListsModule } from './todo_lists/todo_lists.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TodoList } from './todo_lists/todo_list.entity';
+import { TodosModule } from './todos/todos.module';
 
 @Module({
   imports: [
     TodoListsModule,
+    TodosModule,
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST,
