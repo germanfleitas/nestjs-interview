@@ -34,7 +34,9 @@ export class TodosService {
     return await this.todosRepository.save({ id, ...dto });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} todo`;
+  async remove(id: number): Promise<string> {
+    await this.todosRepository.delete(id);
+
+    return `Todo #${id} removed`;
   }
 }
