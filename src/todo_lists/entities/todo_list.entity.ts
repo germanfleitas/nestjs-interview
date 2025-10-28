@@ -9,6 +9,6 @@ export class TodoList {
   @Column()
   name: string;
 
-  @OneToMany(() => Todo, (todo) => todo.todoList)
+  @OneToMany(() => Todo, (todo) => todo.todoList, { cascade: true })
   todos: Todo[];
 }
