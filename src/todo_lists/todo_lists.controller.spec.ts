@@ -3,7 +3,7 @@ import { TodoListsController } from './todo_lists.controller';
 import { TodoListsService } from './todo_lists.service';
 import { INestApplication } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { TodoList } from './todo_list.entity';
+import { TodoList } from './entities/todo_list.entity';
 
 describe('TodoListsController', () => {
   let app: INestApplication;
