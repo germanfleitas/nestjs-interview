@@ -1,106 +1,111 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TodoListsController } from './todo_lists.controller';
 import { TodoListsService } from './todo_lists.service';
-import { INestApplication } from '@nestjs/common';
-import { getRepositoryToken } from '@nestjs/typeorm';
-import { TodoList } from './entities/todo_list.entity';
+import { CreateTodoListDto } from './dtos/create-todo_list';
+import { UpdateTodoListDto } from './dtos/update-todo_list';
 
 describe('TodoListsController', () => {
-  let app: INestApplication;
-  let todoListsController: TodoListsController;
-  let todoListRepositoryMock: jest.Mocked<Record<string, jest.Mock>>;
+  let controller: TodoListsController;
+
+  const mockTodoListsService = {
+    all: jest.fn(),
+    get: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    complete: jest.fn(),
+    delete: jest.fn(),
+  };
 
   beforeEach(async () => {
-    todoListRepositoryMock = {
-      find: jest.fn(),
-      findOneBy: jest.fn(),
-      save: jest.fn(),
-      delete: jest.fn(),
-      create: jest.fn(),
-    };
-
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TodoListsController],
       providers: [
-        TodoListsService,
         {
-          provide: getRepositoryToken(TodoList),
-          useValue: todoListRepositoryMock,
+          provide: TodoListsService,
+          useValue: mockTodoListsService,
         },
       ],
     }).compile();
 
-    app = module.createNestApplication();
-    await app.init();
-
-    todoListsController = module.get<TodoListsController>(TodoListsController);
+    controller = module.get<TodoListsController>(TodoListsController);
   });
 
-  afterAll(async () => {
-    await app.close();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   describe('index', () => {
-    it('should return all todo lists', async () => {
-      const mockTodoLists = [
-        { id: 1, name: 'Shopping List' },
-        { id: 2, name: 'Work Tasks' },
+    it('returns all todo lists', async () => {
+      const lists = [
+        { id: 1, name: 'A' },
+        { id: 2, name: 'B' },
       ];
+      mockTodoListsService.all.mockResolvedValue(lists);
 
-      todoListRepositoryMock.find.mockResolvedValue(mockTodoLists);
+      const result = await controller.index();
 
-      const result = await todoListsController.index();
-
-      expect(result).toEqual(mockTodoLists);
+      expect(mockTodoListsService.all).toHaveBeenCalled();
+      expect(result).toEqual(lists);
     });
   });
 
   describe('show', () => {
-    it('should return a single todo list by id', async () => {
-      const mockTodoList = { id: 1, name: 'Shopping List' };
-      todoListRepositoryMock.findOneBy.mockResolvedValue(mockTodoList);
-      const result = await todoListsController.show({ todoListId: 1 });
-      expect(result).toEqual(mockTodoList);
+    it('returns a single todo list by id', async () => {
+      const list = { id: 1, name: 'Shopping' };
+      mockTodoListsService.get.mockResolvedValue(list);
+
+      const result = await controller.show({ todoListId: 1 });
+
+      expect(mockTodoListsService.get).toHaveBeenCalledWith(1);
+      expect(result).toEqual(list);
     });
   });
 
   describe('create', () => {
-    it('should create a new todo list', async () => {
-      const createDto = { name: 'New List' };
-      const mockCreatedTodoList = { id: 1, name: 'New List' };
+    it('creates a new todo list', async () => {
+      const dto: CreateTodoListDto = { name: 'New' };
+      const created = { id: 1, name: 'New' };
+      mockTodoListsService.create.mockResolvedValue(created);
 
-      todoListRepositoryMock.create.mockReturnValue(mockCreatedTodoList);
-      todoListRepositoryMock.save.mockResolvedValue(mockCreatedTodoList);
+      const result = await controller.create(dto);
 
-      const result = await todoListsController.create(createDto);
-
-      expect(result).toEqual(mockCreatedTodoList);
+      expect(mockTodoListsService.create).toHaveBeenCalledWith(dto);
+      expect(result).toEqual(created);
     });
   });
 
   describe('update', () => {
-    it('should update an existing todo list', async () => {
-      const updateDto = { name: 'Updated List' };
-      const existingTodoList = { id: 1, name: 'Old Name' };
-      const updatedTodoList = { id: 1, name: 'Updated List' };
+    it('updates an existing todo list', async () => {
+      const dto: UpdateTodoListDto = { name: 'Updated' };
+      const updated = { id: 1, name: 'Updated' };
+      mockTodoListsService.update.mockResolvedValue(updated);
 
-      todoListRepositoryMock.findOneBy.mockResolvedValue(existingTodoList);
-      todoListRepositoryMock.save.mockResolvedValue(updatedTodoList);
+      const result = await controller.update({ todoListId: '1' }, dto);
 
-      const result = await todoListsController.update(
-        { todoListId: '1' },
-        updateDto,
-      );
+      expect(mockTodoListsService.update).toHaveBeenCalledWith(1, dto);
+      expect(result).toEqual(updated);
+    });
+  });
 
-      expect(result).toEqual(updatedTodoList);
+  describe('complete', () => {
+    it('marks a todo list complete', async () => {
+      const completed = { id: 1, name: 'Done' };
+      mockTodoListsService.complete.mockResolvedValue(completed);
+
+      const result = await controller.complete({ todoListId: 1 });
+
+      expect(mockTodoListsService.complete).toHaveBeenCalledWith(1);
+      expect(result).toEqual(completed);
     });
   });
 
   describe('delete', () => {
-    it('should delete a todo list', async () => {
-      todoListRepositoryMock.delete.mockResolvedValue({ affected: 1 });
-      await todoListsController.delete({ todoListId: 1 });
-      expect(todoListRepositoryMock.delete).toHaveBeenCalledWith(1);
+    it('deletes a todo list', async () => {
+      mockTodoListsService.delete.mockResolvedValue(undefined);
+
+      await controller.delete({ todoListId: 1 });
+
+      expect(mockTodoListsService.delete).toHaveBeenCalledWith(1);
     });
   });
 });

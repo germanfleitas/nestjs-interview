@@ -1,5 +1,5 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { TodoList } from 'src/todo_lists/entities/todo_list.entity';
+import { TodoList } from '../../todo_lists/entities/todo_list.entity';
 
 @Entity()
 export class Todo {
