@@ -13,7 +13,10 @@ export class TodoListsService {
   ) {}
 
   async all(): Promise<TodoList[]> {
-    return await this.todoListRepository.find({ relations: { todos: true } });
+    return await this.todoListRepository.find({
+      relations: { todos: true },
+      order: { id: 'ASC', todos: { id: 'ASC' } },
+    });
   }
 
   async get(id: number): Promise<TodoList | null> {

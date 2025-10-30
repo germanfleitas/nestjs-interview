@@ -6,7 +6,9 @@ export class Todo {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => TodoList, (todoList) => todoList.todos)
+  @ManyToOne(() => TodoList, (todoList) => todoList.todos, {
+    onDelete: 'CASCADE',
+  })
   todoList: TodoList;
 
   @Column()
