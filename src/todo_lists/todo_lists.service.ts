@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { CreateTodoListDto } from './dtos/create-todo_list';
-import { UpdateTodoListDto } from './dtos/update-todo_list';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { TodoList } from './todo_list.entity';
+import { CreateTodoListDto } from './dtos/create-todo_list';
+import { UpdateTodoListDto } from './dtos/update-todo_list';
+import { TodoList } from './entities/todo_list.entity';
 
 @Injectable()
 export class TodoListsService {
@@ -13,11 +13,17 @@ export class TodoListsService {
   ) {}
 
   async all(): Promise<TodoList[]> {
-    return await this.todoListRepository.find();
+    return await this.todoListRepository.find({
+      relations: { todos: true },
+      order: { id: 'ASC', todos: { id: 'ASC' } },
+    });
   }
 
   async get(id: number): Promise<TodoList | null> {
-    return await this.todoListRepository.findOneBy({ id });
+    return await this.todoListRepository.findOne({
+      where: { id },
+      relations: { todos: true },
+    });
   }
 
   async create(dto: CreateTodoListDto): Promise<TodoList> {
@@ -27,6 +33,23 @@ export class TodoListsService {
 
   async update(id: number, dto: UpdateTodoListDto): Promise<TodoList> {
     return await this.todoListRepository.save({ id, ...dto } as TodoList);
+  }
+
+  async complete(id: number): Promise<TodoList> {
+    const todoList = await this.todoListRepository.findOne({
+      where: { id },
+      relations: { todos: true },
+    });
+
+    if (!todoList) {
+      throw new Error('Todo list not found');
+    }
+
+    todoList.todos.forEach((todo) => {
+      todo.isCompleted = true;
+    });
+
+    return await this.todoListRepository.save(todoList);
   }
 
   async delete(id: number): Promise<void> {

@@ -39,6 +39,11 @@ export class TodoListsController {
     return this.todoListsService.update(Number(param.todoListId), dto);
   }
 
+  @Put('/:todoListId/complete')
+  complete(@Param() param: { todoListId: number }): Promise<TodoList> {
+    return this.todoListsService.complete(param.todoListId);
+  }
+
   @Delete('/:todoListId')
   delete(@Param() param: { todoListId: number }): Promise<void> {
     return this.todoListsService.delete(param.todoListId);
